@@ -556,6 +556,27 @@ SmolVLA と GR00T は、Colab Pro（L4 か A100）で学習します。ノート
 - 設定の `TRAIN_SEED`、`SAVE_FREQ`、`EXTRA_ARGS`（lerobot-train にそのまま渡す引数）は、ローカルの `make train` と同じ意味です。SmolVLA の学習率を下げる期間は、`sweep_train.py` が steps に合わせます（2026-11-14 から。下の「学習率を下げる期間」）。
 - セルは `!` を使わない普通の Python なので、Drive のマウント以外は Colab の外でも実行できます。
 
+### Colab CLI で動かす（調査中、2026-12-10）
+
+ブラウザと Drive を使わずに、ホストのターミナルから Colab のランタイムを動かす方法を試しています。Google 公式の [google-colab-cli](https://github.com/googlecolab/google-colab-cli)（`colab` コマンド）を使います。手順はまだスクリプトにしていません。分かったことを、ここに足していきます。
+
+- **入れ方と認証**: `uv tool install google-colab-cli==0.8.1`（ホストの `~/.local/bin/colab`。Python 3.12 以上は uv が用意する）。初回に、表示される URL を開いてコードを貼る（ブラウザを開けない環境でもよい）。トークンは OS の keyring に残る。Colab の利用規約は、ブラウザで一度同意しておく。
+- **使ったコマンド**:
+  - `colab new -s <名前> --gpu L4|A100|H100|G4|T4`: ランタイムを用意する。L4 は約 45 秒で用意できた。
+  - `colab exec -s <名前> -f <file.py> --env K=V --timeout 0`: Python を実行する。`--timeout` は「出力がない時間」の上限で、既定の 30 秒では長い処理が失敗するので、長い処理には 0（上限なし）を与える。
+  - `colab upload` / `colab download`: ファイルを受け渡す（Jupyter の Contents API）。
+  - `colab usage`: compute units の残りと、今の消費の速さ。`colab sessions`、`colab stop -s <名前>`。
+- **compute units**: L4 は 2.73 units/時だった（`colab usage`、2026-12-10）。止めれば消費も止まる。L4 での試し（約 10 分）は 0.46 units。
+- **アップロード**:
+  - 756MB を 1 回で送ると、HTTP 400 で失敗した。100MB（10^8 バイト）は 13 秒で送れた。`split -b 100M` で分けて送り、ランタイムで `cat` でつなぎ、md5 で照合する（8 個で約 2 分、約 6MB/秒）。
+  - 送り先のディレクトリがないと、HTTP 500 で失敗する。先に `colab exec` で作っておく。
+- **exec の注意**: `!` で始まるシェルの行を渡すと、「Connection was lost」で失敗することがあった。シェルのコマンドは、Python の `subprocess` から呼ぶ。
+- **環境**: ノートブックと同じく、公開リポジトリを clone し、`uv sync --locked` で venv を作る。L4 では、clone から venv、データの展開まで 54 秒だった。
+- **学習の起動**: ランタイムの上で、`subprocess.Popen(..., start_new_session=True)` と `nohup` で起動すると、`colab exec` が戻った後も学習が続く（L4 で確かめた）。進み具合は、ログを読むスクリプトを `colab exec` で定期的に流して確かめる。
+- **割り当てられないことがある**: A100 は、HTTP 503（空きがない）で 2 回とも割り当てられなかった（2026-12-10 20 時ごろ）。割り当てられなかったときは消費しない。スクリプトは、`colab new` が失敗したらそこで止めるようにする。
+- **SmolVLA の凍結を外した学習（batch 32）の VRAM**: L4（24GB）では、混合精度（`--policy.use_amp=true`）の有無にかかわらず、最初の step で足りなかった（約 22GB を確保した時点）。40GB 以上（A100、H100、G4）が要る。
+- **まだ確かめていないこと**: 大きなファイル（チェックポイント約 0.9GB）の `colab download`、ランタイムが長時間（10 時間以上）保たれるか、ローカルの接続が切れたときの振る舞い。
+
 ### 学習率を下げる期間（SmolVLA、2026-11-14）
 
 - SmolVLA は、学習率を最初の 1,000 step で上げ、そのあと `scheduler_decay_steps`（既定 30,000）step かけて最小の 2.5e-6 まで下げます。
