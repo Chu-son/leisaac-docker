@@ -488,6 +488,8 @@ make train DATASET=sweep_floor TRAIN_POLICY=act                  # -> data/train
 make train DATASET=sweep_floor TRAIN_POLICY=act TRAIN_STEPS=300 TRAIN_NAME=act-try
 make train DATASET=sweep_obst400v2 TRAIN_NAME=sweep_obst400v2-act-600k TRAIN_STEPS=600000 \
     TRAIN_RESUME_FROM=sweep_obst400v2-act/checkpoints/200000    # 200,000 step の続きから 600,000 step まで
+make train DATASET=<新しいデータ> TRAIN_POLICY=smolvla TRAIN_BATCH=32 TRAIN_NAME=<名前> \
+    TRAIN_INIT_FROM=sweep_obst400v2-smolvla-unfrozen-100k/checkpoints/100000   # Colab で凍結を外したモデルから、凍結したまま学習
 make colab-data DATASET=sweep_floor                              # -> data/colab/sweep_floor.tar（Drive へは手動で上げる）
 make import-policy FILE=~/Downloads/xxx.tar TRAIN_NAME=sweep_floor-smolvla   # Colab の結果 -> data/train/sweep_floor-smolvla/
 ```
@@ -498,6 +500,10 @@ make import-policy FILE=~/Downloads/xxx.tar TRAIN_NAME=sweep_floor-smolvla   # C
 - ポリシーごとの既定（`PRESETS`）に、共通の設定（ローカルのデータセット、Hub に上げない、wandb を使わない、チェックポイントは steps の 1/5 ごと）を足して実行します。`-- ` の後ろは、そのまま lerobot-train に渡します。
 - 出力先は `data/train/<TRAIN_NAME>/`（lerobot の output_dir。`checkpoints/<step>/pretrained_model/` と `checkpoints/last`）。既にあれば止めます（上書きしない）。
 - 続きから学習するときは `TRAIN_RESUME_FROM=<学習>/checkpoints/<step>` を与えます。チェックポイントを新しい `TRAIN_NAME` に写し、lerobot の `--resume` で `TRAIN_STEPS` まで学習します。optimizer と乱数の状態も戻ります。ポリシー、データセット、batch はチェックポイントのものを使い、元の学習は変えません。ACT の既定の学習率は一定なので、最初から長く学習したのとほぼ同じになります。学習率を下げていくポリシー（SmolVLA など）は、計画が最初の steps で決まっているので、続きの学習は同じにはなりません。
+- 事前学習済みのモデル（smolvla_base）の代わりに、自分の学習のチェックポイントの重みから新しく学習するときは `TRAIN_INIT_FROM=<学習>/checkpoints/<step>` を与えます（SmolVLA だけ）。Colab で凍結を外して学習したモデルを出発点に、ローカルで凍結したまま別のデータに合わせる使い方を想定しています。
+  - 重みだけを引き継ぎます。optimizer と step は引き継がず、データセットは別のものでもかまいません。正規化の統計は、新しいデータセットから計算し直します（lerobot）。
+  - チェックポイントの設定には元の学習の凍結の設定と学習率を下げる期間が残っているので、既定（画像と言語の部分を凍結して expert だけを学習、期間は 30,000 か steps の長い方）を与え直します。変えるときは `-- ` の後ろで与えます。
+  - 確かめたこと（2026-12-11、`sweep_obst400v2-smolvla-unfrozen-100k/checkpoints/100000` から 200 step、batch 32）: 学習するパラメータは約 1 億（expert）で、画像と言語の部分の重みは出発点と同じまま。最初の loss は 0.010（出発点の学習の終わりと同じ程度）。VRAM のピークは 9.6GB（画面の分を含む全体）、0.62 秒/step。
 - チェックポイントの間隔は `TRAIN_SAVE_FREQ`（空なら steps の 1/5。続きからの学習では、追加の分の 1/2）。学習曲線を描くときは、評価したい step に合わせます。実行したコマンドと結果は `sweep_train.json` に残ります。`data/policies/` は make assets で取得するポリシーの場所なので、学習の出力は分けています。
 
 | ポリシー | 始め方 | 既定の steps / batch | 注意 |
