@@ -160,4 +160,5 @@ Sweep タスクの最新のパイプラインが使っているディレクト�
 - [docs/lekiwi-learning.md](docs/lekiwi-learning.md): LeKiwi の学習と推論の調査結果と選択肢（Phase 4 の判断材料）
 - [docs/sweep.md](docs/sweep.md): LeKiwi の掃き掃除タスク（前提、データの約束事、進み具合）
 - [docs/sweep_experiments.md](docs/sweep_experiments.md): 掃き掃除タスクのポリシーの実験記録（経緯と結果）
+- [docs/imitation_learning_findings.md](docs/imitation_learning_findings.md): 実験から得た模倣学習の知見（効いた要素、学習器の比較、選び方）
 - [AGENTS.md](AGENTS.md): コーディングエージェント向けの要点
