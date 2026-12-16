@@ -40,7 +40,7 @@ from isaaclab.utils.datasets import HDF5DatasetFileHandler
 from isaaclab_tasks.utils import parse_env_cfg
 
 import leisaac  # noqa: F401
-from leisaac_ext import contract, sweep_log, sweep_mdp, sweep_video
+from leisaac_ext import contract, sweep_floor, sweep_log, sweep_mdp, sweep_video
 
 assert (args.dataset_file is None) != (args.eval_dir is None), "--dataset_file か --eval_dir のどちらか 1 つを渡す"
 out_dir = args.out_dir or f"/workspace/data/sweep/replay/{time.strftime('%Y%m%d-%H%M%S')}"
@@ -56,6 +56,8 @@ else:
 
 cfg = parse_env_cfg(args.task, device=args.device, num_envs=1)
 cfg.use_teleop_device("lekiwi-leader")
+if args.eval_dir:  # 評価のときのシーンの変更 (2026-12-16 より前の記録にはない)
+    sweep_floor.apply_scene(cfg, sweep_log.load_run(args.eval_dir)["args"].get("scene", "default"))
 # 終了条件を外し、記録した action を最後まで流す (上流の replay と同じ)
 cfg.recorders = None
 cfg.terminations = {}

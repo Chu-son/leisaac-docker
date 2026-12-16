@@ -227,6 +227,12 @@ sim、変換、学習、推論のすべてが、このファイルの定義に�
   - 外乱は、フレームの境目（action を決めた後、状態の記録と step の前）で加える。状態の記録には外乱の後の位置が残るので、sweep-render ではそのまま見られる。sweep-replay は action を流し直すだけなので、外乱は再現しない。
   - 記録: `rounds.jsonl` と状態の記録の `meta/` に、`disturb`（種類）、`disturb_applied`（起きたか。push の前にラウンドが終わると起きない）、`disturb_frame`、`push_shift`、`push_yaw`、`spill_ids`、`spill_xy`。`summary.json` の `disturb_<種類>` は [成功、ラウンド、外乱が起きたラウンド]。
 - 配置の型 `scatter` は、ゴミを 5×4 の格子、間隔 11cm から 10 個選ぶ（`default` は 4×3、間隔 8cm）。広げた分、ゴミが目標領域の縁から 5cm 以上外にあること、y が 0.75m 以上（穂より先）であることを、配置の条件に足す。`default` ではこの条件を使わないので、配置は今までと同じ。条件を満たす配置が見つからないと、最も近いものを使う。その違反の値を `rounds.jsonl` の `layout_violation` に残す（0 なら条件をすべて満たす。`summary.json` の `layout_violation_rounds` は 0 より大きいラウンドの数）。
+- **シーンの変更**（`EVAL_SCENE`、`sweep_floor.SCENES`。2026-12-16 から）: 学習データにない見た目と形で評価する。評価用で、`make datagen` には使えない。
+  - `dark_floor`: 床を暗くする（明るさの平均 0.52 → 0.30）。床だけのタスクでも使える。
+  - `box_white`: 障害物の箱を白にする（既定は暗い茶色）。
+  - `box_large`: 障害物の箱を 4/3 倍（0.40 × 0.24 × 0.16m）にする。計画器は箱の大きさを設定から読むので、そのまま使える。
+  - 乱数を引かないので、同じシードなら配置は `default` と同じになる。`box_large` だけは、箱の配置の条件が変わるので違う配置になりうる。
+  - 使った値は `run.json` の `args` の `scene` に残り、sweep-replay と sweep-render は同じシーンで再生する。
 - 外乱があると、`base_min_dist` と `view_fraction` は悪く見える。外乱や配置の型が違う結果どうしでは、これらを比べない。
 
 立て直しを学ばせるデータ（S1 の段階 B、2026-11-03 から）は、`make datagen` の次の変数で作る。

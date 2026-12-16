@@ -33,7 +33,7 @@ import torch
 from isaaclab_tasks.utils import parse_env_cfg
 
 import leisaac  # noqa: F401
-from leisaac_ext import contract, sweep_log, sweep_mdp, sweep_video
+from leisaac_ext import contract, sweep_floor, sweep_log, sweep_mdp, sweep_video
 
 OUT_W, OUT_H = 1920, 1080
 MAIN_W = OUT_H * 4 // 3  # 俯瞰 1440x1080
@@ -54,6 +54,8 @@ os.makedirs(out_dir, exist_ok=True)
 
 cfg = parse_env_cfg(args.task, device=args.device, num_envs=1)
 cfg.use_teleop_device("lekiwi-leader")
+run = sweep_log.load_run(args.eval_dir)
+sweep_floor.apply_scene(cfg, run["args"].get("scene", "default"))  # 評価のときのシーンの変更 (2026-12-16 より前の記録にはない)
 cfg.recorders = None
 cfg.terminations = {}
 front_cfg = cfg.scene.front
@@ -67,7 +69,6 @@ env.reset()
 dev = env.device
 origin = env.scene.env_origins[0]
 robot = env.scene["robot"]
-run = sweep_log.load_run(args.eval_dir)
 assert run["robot"]["joint_names"] == robot.joint_names, "記録と今の env で関節の並びが違う"
 overview = env.scene["overview"]
 

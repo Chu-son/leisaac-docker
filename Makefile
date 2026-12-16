@@ -69,6 +69,8 @@ EVAL_RANDOMIZE    ?=
 # どちらも評価用 (docs/sweep.md の「外乱と配置の型」)
 EVAL_DISTURB      ?=
 EVAL_LAYOUT       ?= default
+# sweep-eval の評価用のシーンの変更 (default, dark_floor, box_white, box_large。docs/sweep.md の「シーンの変更」)
+EVAL_SCENE        ?= default
 # 障害物のタスクの箱の置き方を絞る (カンマ区切り。between, side)。空ならタスクの既定 (両方から一様)。sweep-eval と datagen に効く
 OBSTACLE_MODES    ?=
 # 言語のタスクの sweep-eval の指示文の型。train (学習と同じ) か paraphrase (学習に使わない言い換え)
@@ -203,7 +205,7 @@ config:
 	@echo "[推論]       HEADLESS=$(HEADLESS) EVAL_ROUNDS=$(EVAL_ROUNDS) POLICY_HOST=$(POLICY_HOST) POLICY_TIMEOUT_MS=$(POLICY_TIMEOUT_MS) ACTION_HORIZON=$(ACTION_HORIZON)"
 	@echo "             INSTRUCTION=$(INSTRUCTION)"
 	@echo "             POLICY_DIR=$(or $(POLICY_DIR),(compose.yaml の既定)) GR00T_DATA_CONFIG=$(or $(GR00T_DATA_CONFIG),(compose.yaml の既定))"
-	@echo "             EVAL_POLICY=$(EVAL_POLICY) EVAL_SEED=$(or $(EVAL_SEED),(現在時刻)) EVAL_VIDEOS=$(EVAL_VIDEOS) EVAL_TIME_LIMIT=$(or $(EVAL_TIME_LIMIT),(既定 90 秒)) EVAL_VIA_OVERSHOOT=$(or $(EVAL_VIA_OVERSHOOT),(なし)) EVAL_RANDOMIZE=$(or $(EVAL_RANDOMIZE),(既定)) EVAL_DISTURB=$(or $(EVAL_DISTURB),(なし)) EVAL_LAYOUT=$(EVAL_LAYOUT) OBSTACLE_MODES=$(or $(OBSTACLE_MODES),(既定)) EVAL_INSTRUCTIONS=$(EVAL_INSTRUCTIONS) EVAL_RUN=$(or $(EVAL_RUN),(なし)) EVAL_OUT_DIR=$(or $(EVAL_OUT_DIR),(eval/<日時>)) CURVE_CHECKPOINTS=$(or $(CURVE_CHECKPOINTS),(なし)) RENDER_TITLE=$(or $(RENDER_TITLE),(なし)) TRAIN_CHECKPOINT=$(TRAIN_CHECKPOINT) (推論サーバ: $(POLICY_CHECKPOINT))"
+	@echo "             EVAL_POLICY=$(EVAL_POLICY) EVAL_SEED=$(or $(EVAL_SEED),(現在時刻)) EVAL_VIDEOS=$(EVAL_VIDEOS) EVAL_TIME_LIMIT=$(or $(EVAL_TIME_LIMIT),(既定 90 秒)) EVAL_VIA_OVERSHOOT=$(or $(EVAL_VIA_OVERSHOOT),(なし)) EVAL_RANDOMIZE=$(or $(EVAL_RANDOMIZE),(既定)) EVAL_DISTURB=$(or $(EVAL_DISTURB),(なし)) EVAL_LAYOUT=$(EVAL_LAYOUT) EVAL_SCENE=$(EVAL_SCENE) OBSTACLE_MODES=$(or $(OBSTACLE_MODES),(既定)) EVAL_INSTRUCTIONS=$(EVAL_INSTRUCTIONS) EVAL_RUN=$(or $(EVAL_RUN),(なし)) EVAL_OUT_DIR=$(or $(EVAL_OUT_DIR),(eval/<日時>)) CURVE_CHECKPOINTS=$(or $(CURVE_CHECKPOINTS),(なし)) RENDER_TITLE=$(or $(RENDER_TITLE),(なし)) TRAIN_CHECKPOINT=$(TRAIN_CHECKPOINT) (推論サーバ: $(POLICY_CHECKPOINT))"
 	@echo "[学習]       TRAIN_POLICY=$(TRAIN_POLICY) TRAIN_NAME=$(TRAIN_NAME) TRAIN_STEPS=$(or $(TRAIN_STEPS),(既定)) TRAIN_BATCH=$(or $(TRAIN_BATCH),(既定)) TRAIN_SEED=$(or $(TRAIN_SEED),(既定 1000)) TRAIN_RESUME_FROM=$(or $(TRAIN_RESUME_FROM),(なし)) TRAIN_INIT_FROM=$(or $(TRAIN_INIT_FROM),(なし)) TRAIN_SAVE_FREQ=$(or $(TRAIN_SAVE_FREQ),(既定)) SMOKE_STEPS=$(SMOKE_STEPS) FILE=$(or $(FILE),(なし))"
 	@echo "[その他]     GROUP=$(or $(GROUP),(すべて)) UPGRADE=$(UPGRADE)"
 
@@ -242,7 +244,7 @@ sweep-check:
 
 # Sweep タスクの評価。EVAL_POLICY=planner は計画器 (特権情報を使う)、remote は学習したポリシー (推論サーバを先に起動する)
 sweep-eval: $(if $(filter remote,$(EVAL_POLICY)),policy-up)
-	$(call SIM_RUN,leisaac-sweep-eval) /opt/tools/sweep_eval.py --task=$(SWEEP_TASK) --policy=$(EVAL_POLICY) --rounds=$(EVAL_ROUNDS) --instructions=$(EVAL_INSTRUCTIONS) $(if $(EVAL_SEED),--seed=$(EVAL_SEED)) $(if $(EVAL_TIME_LIMIT),--time_limit=$(EVAL_TIME_LIMIT)) $(if $(EVAL_VIA_OVERSHOOT),--via_overshoot=$(EVAL_VIA_OVERSHOOT)) $(if $(EVAL_RANDOMIZE),--randomize=$(EVAL_RANDOMIZE)) $(if $(EVAL_DISTURB),--disturb=$(EVAL_DISTURB)) --layout=$(EVAL_LAYOUT) $(if $(EVAL_OUT_DIR),--out_dir=/workspace/data/sweep/$(EVAL_OUT_DIR)) $(if $(OBSTACLE_MODES),--obstacle_modes=$(OBSTACLE_MODES)) $(if $(and $(DATAGEN_NOISE),$(filter planner,$(EVAL_POLICY))),--dart_noise=$(DATAGEN_NOISE)) $(if $(filter 1,$(EVAL_VIDEOS)),--videos) \
+	$(call SIM_RUN,leisaac-sweep-eval) /opt/tools/sweep_eval.py --task=$(SWEEP_TASK) --policy=$(EVAL_POLICY) --rounds=$(EVAL_ROUNDS) --instructions=$(EVAL_INSTRUCTIONS) $(if $(EVAL_SEED),--seed=$(EVAL_SEED)) $(if $(EVAL_TIME_LIMIT),--time_limit=$(EVAL_TIME_LIMIT)) $(if $(EVAL_VIA_OVERSHOOT),--via_overshoot=$(EVAL_VIA_OVERSHOOT)) $(if $(EVAL_RANDOMIZE),--randomize=$(EVAL_RANDOMIZE)) $(if $(EVAL_DISTURB),--disturb=$(EVAL_DISTURB)) --layout=$(EVAL_LAYOUT) --scene=$(EVAL_SCENE) $(if $(EVAL_OUT_DIR),--out_dir=/workspace/data/sweep/$(EVAL_OUT_DIR)) $(if $(OBSTACLE_MODES),--obstacle_modes=$(OBSTACLE_MODES)) $(if $(and $(DATAGEN_NOISE),$(filter planner,$(EVAL_POLICY))),--dart_noise=$(DATAGEN_NOISE)) $(if $(filter 1,$(EVAL_VIDEOS)),--videos) \
 		$(if $(filter remote,$(EVAL_POLICY)),--policy_host=$(POLICY_HOST) --policy_timeout_ms=$(POLICY_TIMEOUT_MS) --action_horizon=$(ACTION_HORIZON)) \
 		$(SIM_ARGS) --enable_cameras $(if $(filter 1,$(HEADLESS)),--headless)
 

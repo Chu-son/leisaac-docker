@@ -14,6 +14,7 @@ front カメラの水平の画角に入っていたフレームの割合 (ゴミ
 状態とランダム化の値、30fps のフレームごとの状態と action)。sweep_replay.py --eval_dir で再生でき、動画も作り直せる。
 --disturb push,spill は、ラウンドごとに外乱を 1 種類加える (ラウンドの番号で順に割り当てる。leisaac_ext.disturb)。
 --layout は配置の型 (sweep_floor.LAYOUTS。scatter はゴミを広く散らす)。どちらも評価用で、--record とは使えない。
+--scene は評価用のシーンの変更 (sweep_floor.SCENES。暗い床、箱の色と大きさ)。--record とは使えない。
 --obstacle_modes は障害物のタスクの箱の置き方を絞る (例: between だけ)。評価と --record の両方に効く。
 ただし --disturb spill だけは、こぼしを拾い直すデモを作るために --record と使える (こぼしは HDF5 の再生では再現しない。
 エピソードの属性 disturb に、こぼしの中身を残す)。
@@ -63,6 +64,7 @@ parser.add_argument("--rounds", type=int, default=None, help="ラウンド数 (�
 parser.add_argument("--seed", type=int, default=None, help="乱数のシード (省略時は現在時刻)")
 parser.add_argument("--disturb", default=None, help="外乱の種類 (カンマ区切り。push, spill。ラウンドの番号で順に割り当てる)")
 parser.add_argument("--layout", default="default", help="配置の型 (sweep_floor.LAYOUTS)")
+parser.add_argument("--scene", default="default", help="評価用のシーンの変更 (sweep_floor.SCENES。床の色、箱の色と大きさ)")
 parser.add_argument("--obstacle_modes", default=None,
                     help="障害物のタスクの箱の置き方 (カンマ区切り。between, side)。省略時はタスクの既定 (両方から一様)。評価と記録の両方に効く")
 parser.add_argument("--randomize", default=None, help="追加のランダム化の項目 (カンマ区切り。all ですべて。省略時はタスクの既定)")
@@ -305,6 +307,7 @@ dart = args.dart_noise is not None
 if dart:
     assert args.policy == "planner" and args.dart_noise >= 0, "--dart_noise (0 以上) は --policy planner と一緒に使う"
 assert not (args.record and args.layout != "default"), "--layout は --record と一緒に使えない"
+assert not (args.record and args.scene != "default"), "--scene は --record と一緒に使えない"
 assert not (args.via_overshoot and (args.record or args.policy != "planner")), "--via_overshoot は計画器の評価だけで使う"
 assert not (args.record and disturb_kinds and (disturb_kinds != ["spill"] or args.dagger)), \
     "--record と一緒に使える外乱は spill だけ (--dagger とは使えない)"
@@ -339,6 +342,7 @@ cfg.seed = seed
 if args.time_limit is not None:
     cfg.episode_length_s = args.time_limit
 cfg.events.reset_layout.params.update(sweep_floor.LAYOUTS[args.layout])
+sweep_floor.apply_scene(cfg, args.scene)
 if obstacle_modes:
     assert cfg.events.reset_layout.params.get("obstacle"), "--obstacle_modes は障害物のタスクだけで使う"
     cfg.events.reset_layout.params["obstacle_modes"] = obstacle_modes

@@ -378,3 +378,32 @@ class SweepObstacleEnvCfg(SweepFloorEnvCfg):
             obstacle=OBSTACLE_NAME,
             num_candidates=4096,
         )
+
+
+# ---- 評価用のシーンの変更 (sweep_eval.py --scene。docs/sweep.md の「シーンの変更」) ----
+# 学習データにない見た目と形で評価するためのもの (学習データには使わない)。env を作る前に設定を書き換え、乱数は引かない。
+# 同じシードなら、ゴミ、目標領域、箱の配置は default と同じになる (box_large だけは、箱の条件が変わるので違う)。
+SCENES = {
+    "default": {},
+    "dark_floor": {"floor_color": tuple(round(0.58 * c, 3) for c in FLOOR_COLOR)},  # 明るさの平均 0.30 (既定は 0.52)
+    "box_white": {"obstacle_color": (0.85, 0.85, 0.85)},  # 既定は暗い茶色
+    "box_large": {"obstacle_size": (0.40, 0.24, 0.16)},  # 既定の 4/3 倍
+}
+
+
+def apply_scene(cfg: SweepFloorEnvCfg, name: str) -> None:
+    """評価用のシーンの変更 name (SCENES) を cfg に書き込む。env を作る前に呼ぶ"""
+    if name not in SCENES:
+        raise ValueError(f"unknown scene: {name} (choose from {sorted(SCENES)})")
+    change = SCENES[name]
+    if "floor_color" in change:
+        cfg.scene.scene.spawn.visual_material.diffuse_color = change["floor_color"]
+    if not {"obstacle_color", "obstacle_size"} & set(change):
+        return
+    if not hasattr(cfg.scene, OBSTACLE_NAME):
+        raise ValueError(f"scene {name} は障害物のタスクだけで使う")
+    spawn = getattr(cfg.scene, OBSTACLE_NAME).spawn
+    if "obstacle_color" in change:
+        spawn.visual_material.diffuse_color = change["obstacle_color"]
+    if "obstacle_size" in change:
+        spawn.size = change["obstacle_size"]

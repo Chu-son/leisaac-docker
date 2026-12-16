@@ -229,8 +229,9 @@ def apply_setup(env, arrays: dict, env_id: int = 0) -> None:
     from pxr import Gf
 
     ids = torch.tensor([env_id], device=env.device)
-    env.reset_to(unflatten({k: torch.as_tensor(v)[None].to(env.device) for k, v in arrays.items()}, "setup/init"),
-                 ids, is_relative=True)
+    # 記録には文字列 (meta/ の箱の置き方など) も入るので、初期状態のキーだけを tensor にする
+    init = {k: torch.as_tensor(v)[None].to(env.device) for k, v in arrays.items() if k.startswith("setup/init/")}
+    env.reset_to(unflatten(init, "setup/init"), ids, is_relative=True)
     light = _light_prim(env, env_id)
     light.GetAttribute("inputs:intensity").Set(float(arrays["setup/light/intensity"]))
     light.GetAttribute("inputs:color").Set(Gf.Vec3f(*arrays["setup/light/color"].tolist()))
