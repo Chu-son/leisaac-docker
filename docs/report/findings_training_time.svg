@@ -1,0 +1,46 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='760' height='380' viewBox='0 0 760 380' font-family='Noto Sans CJK JP, Hiragino Sans, Yu Gothic, sans-serif'>
+<rect width='760' height='380' fill='#ffffff'/>
+<text x='52.0' y='24.0' font-size='14' fill='#191919' text-anchor='start' font-weight='bold'>学習時間と成功率（障害物のタスク、90 秒以内）</text>
+<line x1='52' x2='736' y1='328.0' y2='328.0' stroke='#c3c2b7'/>
+<text x='44.0' y='332.0' font-size='11' fill='#77756f' text-anchor='end' font-weight='normal'>0%</text>
+<line x1='52' x2='736' y1='257.5' y2='257.5' stroke='#e6e5e0'/>
+<text x='44.0' y='261.5' font-size='11' fill='#77756f' text-anchor='end' font-weight='normal'>25%</text>
+<line x1='52' x2='736' y1='187.0' y2='187.0' stroke='#e6e5e0'/>
+<text x='44.0' y='191.0' font-size='11' fill='#77756f' text-anchor='end' font-weight='normal'>50%</text>
+<line x1='52' x2='736' y1='116.5' y2='116.5' stroke='#e6e5e0'/>
+<text x='44.0' y='120.5' font-size='11' fill='#77756f' text-anchor='end' font-weight='normal'>75%</text>
+<line x1='52' x2='736' y1='46.0' y2='46.0' stroke='#e6e5e0'/>
+<text x='44.0' y='50.0' font-size='11' fill='#77756f' text-anchor='end' font-weight='normal'>100%</text>
+<text x='52.0' y='346.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>0</text>
+<text x='166.0' y='346.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>3</text>
+<text x='280.0' y='346.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>6</text>
+<text x='394.0' y='346.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>9</text>
+<text x='508.0' y='346.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>12</text>
+<text x='622.0' y='346.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>15</text>
+<text x='736.0' y='346.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>18</text>
+<text x='394.0' y='370.0' font-size='12' fill='#52514e' text-anchor='middle' font-weight='normal'>学習にかかった時間（時間）。点の下の数字はエポック数</text>
+<polyline points='143.2,110.9 238.2,93.9 329.4,79.8' fill='none' stroke='#257de0' stroke-width='2'/>
+<circle cx='143.2' cy='110.9' r='5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<text x='143.2' y='129.9' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>3</text>
+<circle cx='238.2' cy='93.9' r='5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<text x='238.2' y='112.9' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>6</text>
+<circle cx='329.4' cy='79.8' r='5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<text x='329.4' y='98.8' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>9</text>
+<text x='321.4' y='63.8' font-size='12' fill='#191919' text-anchor='end' font-weight='normal'>ACT（ローカル）</text>
+<polyline points='375.0,88.3 698.0,77.0' fill='none' stroke='#f47230' stroke-width='2'/>
+<circle cx='375.0' cy='88.3' r='5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<text x='375.0' y='107.3' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>3</text>
+<circle cx='698.0' cy='77.0' r='5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<text x='698.0' y='96.0' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>6</text>
+<text x='698.0' y='61.0' font-size='12' fill='#191919' text-anchor='end' font-weight='normal'>SmolVLA、凍結を外す（A100）</text>
+<polyline points='238.2,164.4 420.6,133.4 606.8,127.8' fill='none' stroke='#00b894' stroke-width='2'/>
+<circle cx='238.2' cy='164.4' r='5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<text x='238.2' y='183.4' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>3</text>
+<circle cx='420.6' cy='133.4' r='5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<text x='420.6' y='152.4' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>6</text>
+<circle cx='606.8' cy='127.8' r='5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<text x='606.8' y='146.8' font-size='11' fill='#77756f' text-anchor='middle' font-weight='normal'>9</text>
+<text x='606.8' y='111.8' font-size='12' fill='#191919' text-anchor='middle' font-weight='normal'>SmolVLA、凍結したまま（A100）</text>
+<circle cx='272.4' cy='158.8' r='5' fill='#898781' stroke='#ffffff' stroke-width='2'/>
+<text x='272.4' y='182.8' font-size='12' fill='#191919' text-anchor='start' font-weight='normal'>Diffusion Policy（ローカル、手本 200 本）</text>
+</svg>
