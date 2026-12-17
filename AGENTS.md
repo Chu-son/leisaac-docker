@@ -12,7 +12,7 @@ LeIsaac（Isaac Sim + IsaacLab）と GR00T N1.5 の推論サーバを Docker で
 - `tools/`: sim、gr00t、train のイメージに含まれ、`/opt/tools` に置かれる（変更したら `make build`）。check.sh と fetch_assets.py はホストで実行する。
 - sim のスクリプトは、すべて `tools/leisaac_run.py` を通して実行する（Makefile の `SIM_RUN`）。自前のタスク（`tools/leisaac_ext`、PYTHONPATH で読み込む）を登録してから、上流のスクリプトをそのまま実行する。上流のコードは変更しない。
 - `notebooks/train_colab.ipynb`: Colab での学習。公開リポジトリを clone し、train の uv.lock から環境を作って `tools/sweep_train.py` を実行する（docs/sweep.md）。
-- `docs/report/<レポート名>/`: 区切りごとのレポート。1 つのレポートにつき 1 つのディレクトリを作り、本文、図、図を作るスクリプトをまとめて置く。ほかのレポートのファイルは参照しない。
+- `docs/report/<レポート名>/`: 区切りごとのレポート。1 つのレポートにつき 1 つのディレクトリを作る。直下には本文の `.md`（と PDF）だけを置き、図と図を作るスクリプトは `assets/` にまとめる。ほかのレポートのファイルは参照しない。PDF の作成など、レポートに共通のスクリプトは `docs/report/tools/` に置く（`docs/report/tools/build_pdf.sh <.md>`）。
 - 操作はすべて `make` で行う。ターゲットの一覧は `make help` で表示できる。
 
 ## 不変条件（壊さないこと）

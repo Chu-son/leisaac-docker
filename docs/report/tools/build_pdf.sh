@@ -1,13 +1,20 @@
 #!/bin/bash
-# レポート (sweep_report.md) を PDF にする。ホストで実行する (uvx と Google Chrome を使う)。
-#   docs/report/sweep_report/build_pdf.sh
+# レポートの Markdown を PDF にする。ホストで実行する (uvx と Google Chrome を使う)。
+#   docs/report/tools/build_pdf.sh <レポートの .md> [出力の .pdf]
+# 出力を省くと、.md と同じ場所に同じ名前の .pdf を作る。図は .md からの相対パスで読む。
+# 図を作るスクリプト (各レポートの assets/) は、先に実行しておく。
 set -euo pipefail
-cd "$(dirname "$0")"
-python3 make_figures.py
-body=$(uvx --quiet --from markdown==3.7 markdown_py -x tables -x fenced_code -x sane_lists sweep_report.md)
-cat > sweep_report.html <<EOF
+[ $# -ge 1 ] && [ -f "$1" ] || { echo "使い方: $0 <レポートの .md> [出力の .pdf]" >&2; exit 1; }
+md=$(realpath "$1")
+pdf=$(realpath -m "${2:-${md%.md}.pdf}")
+dir=$(dirname "$md")
+title=$(sed -n 's/^# //p' "$md" | head -1)
+html=$(mktemp -p "$dir" .build_pdf.XXXXXX.html)  # 図の相対パスが解決できるよう、.md と同じ場所に置く
+trap 'rm -f "$html"' EXIT
+body=$(uvx --quiet --from markdown==3.7 markdown_py -x tables -x fenced_code -x sane_lists "$md")
+cat > "$html" <<EOF
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>LeKiwi の箒掃除タスク</title>
+<html lang="ja"><head><meta charset="utf-8"><title>$title</title>
 <style>
 @page { size: A4; margin: 18mm 16mm; }
 body { font-family: "Noto Sans CJK JP", sans-serif; font-size: 10pt; line-height: 1.65; color: #0b0b0b; }
@@ -26,6 +33,5 @@ p:has(> em:only-child) { text-align: center; font-size: 8.5pt; color: #52514e; m
 $body
 </body></html>
 EOF
-google-chrome --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD/sweep_report.pdf" "file://$PWD/sweep_report.html" 2>/dev/null
-rm sweep_report.html
-echo "-> $PWD/sweep_report.pdf"
+google-chrome --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$pdf" "file://$html" 2>/dev/null
+echo "-> $pdf"
