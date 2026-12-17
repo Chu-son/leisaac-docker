@@ -1,6 +1,6 @@
 """レポートの図 (success_rate.svg) を作る。数値は docs/sweep_experiments.md の「全条件の比較」から写す。依存なし。
 
-    python3 docs/report/make_figures.py
+    python3 docs/report/sweep_report/make_figures.py
 """
 import math
 import os

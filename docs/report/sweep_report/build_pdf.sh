@@ -1,6 +1,6 @@
 #!/bin/bash
 # レポート (sweep_report.md) を PDF にする。ホストで実行する (uvx と Google Chrome を使う)。
-#   docs/report/build_pdf.sh
+#   docs/report/sweep_report/build_pdf.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 make_figures.py

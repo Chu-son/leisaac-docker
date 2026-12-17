@@ -1,6 +1,6 @@
-"""docs/imitation_learning_findings.md の図を作る。数値は docs/sweep_experiments.md から写す。依存なし。
+"""imitation_learning_findings.md の図を作る。数値は docs/sweep_experiments.md から写す。依存なし。
 
-    python3 docs/report/make_findings_figures.py
+    python3 docs/report/imitation_learning_findings/make_findings_figures.py
 """
 import math
 import os

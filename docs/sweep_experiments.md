@@ -1,6 +1,6 @@
 # Sweep タスクのポリシーの実験記録
 
-P6 以降の、学習したポリシーの実験を、試した順に記録します。最終的な比較のレポートは、この記録からまとめます。手順と仕組みは [sweep.md](sweep.md) にあります。 実験から得た知見の整理は [imitation_learning_findings.md](imitation_learning_findings.md) にあります。
+P6 以降の、学習したポリシーの実験を、試した順に記録します。最終的な比較のレポートは、この記録からまとめます。手順と仕組みは [sweep.md](sweep.md) にあります。 実験から得た知見の整理は [imitation_learning_findings.md](report/imitation_learning_findings/imitation_learning_findings.md) にあります。
 
 - 評価はすべて `make sweep-eval EVAL_POLICY=remote`。1 条件 30 ラウンド、成功は「10 個中 8 個以上が目標領域に入る」。制限時間は実験 8 まで 25 秒、実験 9 から 40 秒です（表の「制限時間」の列）。
 - 成功率の括弧の中は、95% 信頼区間（Wilson）です。判断のしかたは [evaluation.md](evaluation.md) に従います（1 回の結果だけで差があると結論しない）。
@@ -51,7 +51,7 @@ P6 以降の、学習したポリシーの実験を、試した順に記録し�
 
 14. **障害物を置くと、どの手を足しても 60〜71% にとどまる**（S3a〜S3a‴）。手本の余裕、立て直しの手本、Diffusion Policy は、どれも成功率を変えなかった。詳しくは下の「障害物のタスクの整理」。
 
-15. **障害物のタスクの追加の検証、学習の量、SmolVLA の凍結、汎化、言語のやり直し**（2026-11-10 から 12-17）の結果は、[imitation_learning_findings.md](imitation_learning_findings.md) にまとめた。
+15. **障害物のタスクの追加の検証、学習の量、SmolVLA の凍結、汎化、言語のやり直し**（2026-11-10 から 12-17）の結果は、[imitation_learning_findings.md](report/imitation_learning_findings/imitation_learning_findings.md) にまとめた。
 
 **教訓**: 模倣学習のデモは、正しく解けるだけでなく、**学習するポリシーの観測（カメラ）から次の動きが決まる**ように作る必要がある。特権情報を使う計画器は、見えていないものに向かって動けてしまう。
 
@@ -1343,7 +1343,7 @@ S3a〜S3a‴ の 4 つのポリシーは 60〜71/100 で、どれも線（84/100
     - SmolVLA の失敗は「間」に集中する。暗い床で 150 秒以内に成功しなかった 64 ラウンドのうち 50 は、目標領域のゴミが 0 個。そのうち 41 は、箱も 2cm 以上は動いていない（ほとんど押していない）。C1 の暗い床と同じ失敗の形。白い箱でも、28 のうち 15 が 0 個だった。
     - 白い箱の ACT は、箱を 2cm 以上動かしたラウンドが 53/100 あった（確認用 C では 22/100）。成功率は有意に下がらないが、箱には当たりやすくなっている。
   - 分析のスクリプトは `data/sweep/stageC/analyze_c4.py`。
-- **ここで区切る（2026-12-16、ユーザーが決定）**: 次は大きく違うタスクに移る。そのため、下の C3、画像の加工を入れた学習、ACT の chunk の長さの比較は行わない。凍結を外した SmolVLA の 2 つ目の学習シードも、Colab が要るので行わない。C2 と C4 だけを行い、[imitation_learning_findings.md](imitation_learning_findings.md) にまとめる。
+- **ここで区切る（2026-12-16、ユーザーが決定）**: 次は大きく違うタスクに移る。そのため、下の C3、画像の加工を入れた学習、ACT の chunk の長さの比較は行わない。凍結を外した SmolVLA の 2 つ目の学習シードも、Colab が要るので行わない。C2 と C4 だけを行い、[imitation_learning_findings.md](report/imitation_learning_findings/imitation_learning_findings.md) にまとめる。
 - **C3: 少ない手本（条件は C1、C2 の後に決める）**
   - 新しいタスク（S3b の壁際と隅、または段階 D の最初のタスク）で、手本 25、50、100 本について、一から学習した ACT、smolvla_base から凍結したまま学習した SmolVLA、凍結を外したモデルから凍結したまま学習した SmolVLA を比べる。
   - 障害物のタスクと床のタスクは、出発点のモデルがすでに見たので使わない。先に計画器の実装が要る。
